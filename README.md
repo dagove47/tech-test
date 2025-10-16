@@ -103,3 +103,48 @@ tests/test_main.py::test_create_and_list_estimates PASSED
 * The backend auto-reloads on code changes (`uvicorn --reload`).
 * Frontend is configured to communicate with the backend via environment variables (`VITE_API_URL=http://localhost:8000`).
 * CORS is fully open for testing (`allow_origins=["*"]`).
+
+---
+
+## AWS Deployment Outline
+
+Below is a high-level outline of how this project could be deployed on **AWS**:
+
+### Backend (FastAPI)
+
+- Build and push the Docker image to **Amazon ECR**.  
+- Deploy via **Amazon ECS (Fargate)** for a fully managed container environment, or as a **Lambda** behind **API Gateway** for serverless execution.
+
+### Frontend (React + Vite)
+
+- Run `npm run build` to generate static assets.  
+- Host the files in an **S3 bucket** with static website hosting.  
+- Distribute globally with **CloudFront** + **ACM SSL** certificate.
+
+### Database
+
+- Use **Amazon RDS (PostgreSQL)** in a private subnet.  
+- Enable automated backups and multi-AZ for redundancy.
+
+### Secrets & Configuration
+
+- Store JWT secrets and DB credentials in **AWS Secrets Manager** or **SSM Parameter Store**.  
+- Grant ECS tasks or Lambda functions permissions via **IAM roles** (principle of least privilege).
+
+### Networking & Security
+
+- Use a **VPC** with private subnets for RDS and public subnets for ECS/Load Balancer.  
+- Apply **Security Groups** to restrict traffic.  
+- Terminate HTTPS with **Application Load Balancer** or **CloudFront**.
+
+### CI/CD Pipeline
+
+- Use **GitHub Actions** or **AWS CodePipeline** to:  
+  - Run unit tests (Pytest, ESLint).  
+  - Build and push Docker images.  
+  - Deploy automatically to ECS and S3/CloudFront.
+
+### Monitoring & Logging
+
+- Enable **Amazon CloudWatch** for metrics, logs, and alarms.  
+- Optionally integrate with **AWS X-Ray** for distributed tracing.
